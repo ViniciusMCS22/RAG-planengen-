@@ -1,0 +1,9 @@
+[project]
+name = "rag-claude"
+version = "0.1.0"
+description = "RAG com busca híbrida e respostas com citações usando Claude"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

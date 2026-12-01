@@ -1,0 +1,7 @@
+anthropic>=2.16
+fastembed>=0.9
+numpy>=2.0
+pypdf>=7.0
+python-dotenv>=1.0
+streamlit>=1.40
+pytest>=8.0
