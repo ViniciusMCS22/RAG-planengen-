@@ -6,7 +6,7 @@ Assistente que responde perguntas de engenheiros, equipes de obra e do escritór
 
 O projeto foi feito para mostrar como um pipeline RAG funciona por dentro. Por isso as peças centrais (chunking, BM25, vector store e fusão de rankings) foram escritas do zero, em vez de escondidas atrás de um framework.
 
-## ✨ Destaques
+##  Destaques:
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ O projeto foi feito para mostrar como um pipeline RAG funciona por dentro. Por i
 
 IMPORTANTE: Para reproduzir: `python -m eval.evaluate`
 
-## 🚀 Como rodar
+##  Instruções:
 
 Pré-requisitos: Python 3.10+ e uma chave de api da Anthropic (Esse projeto n acompanha nem a chave, nem o Doc README.md pois ele iria conter --LF e --ff assim como o cache fixture. Testes ainda podem ser feitos sem esses elementos(`python -m eval.evaluate`)
 
@@ -59,7 +59,7 @@ Sem a chave de API, a interface continua funcionando e mostra só a etapa de rec
 
 **Para usar com seus próprios documentos:** coloque arquivos `.md`, `.txt` ou `.pdf` em `data/` e rode `python cli.py ingest`.
 
-## 📁 Estrutura
+##  Estrutura
 
 ```
 rag/
@@ -79,7 +79,7 @@ tests/               # testes unitários
 data/                # documentos de exemplo (fictícios)
 ```
 
-## 🧠 Decisões técnicas
+##  Decisões técnicas:
 
 - **Por que híbrida?** Embeddings capturam sinônimos e paráfrases; BM25 acerta termos exatos (nomes de sistemas como *GastoZero*, siglas, valores). Uma cobre o ponto fraco da outra.
 - **Por que RRF?** Os scores de cosseno e de BM25 estão em escalas diferentes. O RRF usa só a *posição* em cada ranking, então dispensa normalização.
