@@ -1,4 +1,6 @@
-# 📚 RAG com Claude: assistente de políticas internas
+Proposito: usar o projeto de React_Native (disponivel em: https://github.com/ViniciusMCS22/React-Native) para testar o uso de RAG para responder perguntas de maneira mais verificada e com reduzida taxa de alucinação
+
+#  RAG com Claude: 
 
 Assistente que responde perguntas de engenheiros, equipes de obra e do escritório sobre as políticas internas de uma construtora fictícia, a **Planengen Engenharia Civil**: segurança em canteiro, trabalho remoto, viagens a obras, benefícios e conduta. Ele usa **Retrieval-Augmented Generation**. Cada resposta traz **citações verificáveis** do trecho exato que a sustenta.
 
@@ -16,30 +18,7 @@ O projeto foi feito para mostrar como um pipeline RAG funciona por dentro. Por i
 | **Transparência** | A interface mostra os chunks recuperados, a posição de cada um em cada busca e a latência |
 | **Testado** | Testes unitários com `pytest` |
 
-## 🏗️ Arquitetura
-
-```mermaid
-flowchart LR
-    subgraph Indexação [Indexação - offline]
-        A[Documentos<br/>.md .txt .pdf] --> B[Chunking<br/>recursivo + overlap]
-        B --> C[Embeddings<br/>FastEmbed multilíngue]
-        C --> D[(Vector store<br/>NumPy)]
-        B --> E[(Índice BM25)]
-    end
-    subgraph Consulta [Consulta - online]
-        Q[Pergunta] --> F[Busca vetorial]
-        Q --> G[Busca BM25]
-        D --> F
-        E --> G
-        F --> H[Reciprocal<br/>Rank Fusion]
-        G --> H
-        H --> I[Top-k chunks]
-        I --> J[Claude + Citations API]
-        J --> K[Resposta com fontes]
-    end
-```
-
-## 📊 Resultados da avaliação
+## Resultados:
 
 30 perguntas escritas à mão ([eval/questions.json](eval/questions.json)) sobre 6 documentos, com vocabulário diferente do dos documentos: *"cinto paraquedista"* vs. *"trabalho em altura"*, *"conversa de segurança da manhã"* vs. *"DDS"*, *"conselho de engenharia"* vs. *"CREA"*. A métrica mede se o documento correto aparece entre os 3 primeiros chunks recuperados.
 
@@ -49,18 +28,12 @@ flowchart LR
 | Só vetorial | 93% | 0.856 |
 | **Híbrida (RRF)** | **97%** | **0.900** |
 
-**O que aprendi com o experimento:**
 
-- **Cada busca erra perguntas diferentes.** O BM25 falha quando a pergunta usa sinônimos (*"me negar a fazer um serviço perigoso"* não tem palavras em comum com *"direito de recusa"*). A vetorial falha em perguntas curtas e genéricas. A híbrida corrige a maior parte dos erros das duas e lidera nas duas métricas.
-- **O tamanho do chunk importa.** Com chunks de 800 caracteres, o MRR da híbrida caiu para 0.872, porque chunks grandes misturam assuntos (ex.: *pets* e *vestimenta* no mesmo pedaço) e "diluem" o embedding. Com 500, subiu para 0.900.
-- **Modelo maior nem sempre ajuda.** Um modelo de embedding 5x maior (`mpnet`, 1 GB) não melhorou o resultado (MRR híbrido 0.894). Por isso mantive o leve (220 MB).
-- **O erro que sobrou é informativo:** *"laudos técnicos por fora como freelancer"* ainda falha, porque o trecho certo fala em *"atividades paralelas"*. Um re-ranker (veja Próximos passos) é o próximo passo natural para casos assim.
-
-Para reproduzir: `python -m eval.evaluate`
+IMPORTANTE: Para reproduzir: `python -m eval.evaluate`
 
 ## 🚀 Como rodar
 
-Pré-requisitos: Python 3.10+ e uma [chave de API da Anthropic](https://console.anthropic.com/).
+Pré-requisitos: Python 3.10+ e uma chave de api da Anthropic (Esse projeto n acompanha nem a chave, nem o Doc README.md pois ele iria conter --LF e --ff assim como o cache fixture. Testes ainda podem ser feitos sem esses elementos(`python -m eval.evaluate`)
 
 ```bash
 python -m venv .venv
@@ -113,13 +86,6 @@ data/                # documentos de exemplo (fictícios)
 - **Por que a Citations API em vez de pedir "cite a fonte" no prompt?** As citações vêm estruturadas da API, com o texto exato citado, em vez de depender de o modelo formatar referências corretamente.
 - **Por que um vector store em NumPy?** Para um corpus pequeno, é suficiente e mostra o que um banco vetorial faz. Em produção, a troca natural seria por pgvector, Qdrant ou Chroma, sem mudar o resto do pipeline.
 
-## 🔭 Próximos passos
-
-- [ ] Re-ranking com cross-encoder após a fusão
-- [ ] Avaliação da geração (fidelidade ao contexto) usando um LLM como juiz
-- [ ] Streaming da resposta na interface
-- [ ] Histórico de conversa (perguntas de acompanhamento)
-- [ ] Banco vetorial real (pgvector/Qdrant) e Docker
 
 ## 🛠️ Stack
 
